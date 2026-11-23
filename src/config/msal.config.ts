@@ -15,8 +15,8 @@ const msalInstance = new PublicClientApplication({
   auth: {
     clientId: environment.azure.clientId,
     authority: environment.azure.authority,
-    redirectUri: environment.azure.redirectUri,
-    postLogoutRedirectUri: environment.azure.postLogoutRedirectUri,
+    redirectUri: window.location.origin,
+    postLogoutRedirectUri: window.location.origin,
   },
   cache: {
     cacheLocation: BrowserCacheLocation.LocalStorage,
@@ -32,8 +32,6 @@ const msalInstance = new PublicClientApplication({
     },
   },
 });
-
-// ❌ QUITAMOS DE AQUÍ EL "getAllAccounts()" PARA EVITAR EL ERROR DE INICIALIZACIÓN
 
 export function msalInstanceFactory(): IPublicClientApplication {
   return msalInstance;
