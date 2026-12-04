@@ -1,10 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Router, RouterOutlet, RouterLink } from '@angular/router';
 import { AuthService } from './services/auth.service';
 import { environment } from '../environments/environment';
+import { Subscription } from 'rxjs';
+import { ReservationStreamService } from './services/reservation-stream.service';
 
 interface Reservation {
   id?: number;
@@ -550,7 +552,10 @@ interface AuditLog {
     </div>
   `
 })
-export class App implements OnInit {
+export class App implements OnInit, OnDestroy {
+  private authSubscription?: Subscription;
+  private streamSubscription?: Subscription;
+  private reservationRequest?: Subscription;
   title = 'AndesStay - Gestión de Reservas';
   private apiUrl = `${environment.apiBaseUrl}/reservations`;
   private auditApiUrl = `${environment.apiBaseUrl}/audit`;
@@ -670,25 +675,57 @@ export class App implements OnInit {
   constructor(
     public authService: AuthService,
     private http: HttpClient,
-    private router: Router
+    private router: Router,
+    private reservationStream: ReservationStreamService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
-    this.authService.isLoading$.subscribe((isLoading) => {
-      if (!isLoading && this.authService.isLoggedIn()) {
-        if (this.isAdminUser()) {
-          this.loadReservations();
-          this.loadAuditLogs();
-        } else if (this.isRecepcionistaUser()) {
-          this.loadReservations();
-        } else if (this.isAuditorUser()) {
-          this.currentTab = 'audit';
-          this.loadAuditLogs();
-        } else {
-          this.loadReservations();
-        }
+    this.authSubscription = this.authService.isLoading$.subscribe((isLoading) => {
+      if (isLoading) return;
+      if (!this.authService.isLoggedIn()) {
+        this.stopReservationStreaming();
+        return;
       }
+
+      if (this.isAdminUser()) {
+        this.loadReservations();
+        this.loadAuditLogs();
+      } else if (this.isRecepcionistaUser()) {
+        this.loadReservations();
+      } else if (this.isAuditorUser()) {
+        this.currentTab = 'audit';
+        this.loadAuditLogs();
+      } else {
+        this.loadReservations();
+      }
+
+      if (!this.isOnlyAuditor()) {
+        this.startReservationStreaming();
+      } else {
+        this.stopReservationStreaming();
+      }
+      this.cdr.markForCheck();
     });
+  }
+
+  private startReservationStreaming(): void {
+    if (this.streamSubscription && !this.streamSubscription.closed) return;
+    this.streamSubscription = this.reservationStream.watch().subscribe(version => {
+      console.info('[Streaming] Versión de reservas recibida:', version);
+      this.loadReservations(true);
+    });
+  }
+
+  private stopReservationStreaming(): void {
+    this.streamSubscription?.unsubscribe();
+    this.streamSubscription = undefined;
+    this.reservationRequest?.unsubscribe();
+  }
+
+  ngOnDestroy(): void {
+    this.authSubscription?.unsubscribe();
+    this.stopReservationStreaming();
   }
 
   get userRoles(): string[] {
@@ -832,7 +869,10 @@ export class App implements OnInit {
   }
 
   login(): void { this.authService.login(); }
-  logout(): void { this.authService.logout(); }
+  logout(): void {
+    this.stopReservationStreaming();
+    this.authService.logout();
+  }
 
   private initDefaultAuditLogs(): void {
     const currentUser = this.authService.getActiveAccount()?.username || 'admin_andesstay@projectotest.onmicrosoft.com';
@@ -887,18 +927,26 @@ export class App implements OnInit {
     this.auditLogs.unshift(newLog);
   }
 
-  loadReservations(): void {
-    this.loading = true;
-    this.errorMessage = '';
-    this.http.get<Reservation[]>(this.apiUrl).subscribe({
+  loadReservations(background = false): void {
+    // Cancela una lectura anterior para no sobrescribir el estado con datos viejos.
+    this.reservationRequest?.unsubscribe();
+    if (!background) {
+      this.loading = true;
+      this.errorMessage = '';
+    }
+    this.reservationRequest = this.http.get<Reservation[]>(this.apiUrl).subscribe({
       next: (data) => {
         this.reservations = data;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (err) => {
         console.error('Error al cargar reservas:', err);
-        this.errorMessage = 'Error al conectar con el backend (' + err.status + ')';
+        if (!background) {
+          this.errorMessage = 'Error al conectar con el backend (' + err.status + ')';
+        }
         this.loading = false;
+        this.cdr.markForCheck();
       }
     });
   }
