@@ -5,7 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router, RouterOutlet, RouterLink } from '@angular/router';
 import { AuthService } from './services/auth.service';
 import { environment } from '../environments/environment';
-import { Subscription } from 'rxjs';
+import { interval, Subscription } from 'rxjs';
 import { ReservationStreamService } from './services/reservation-stream.service';
 
 interface Reservation {
@@ -555,6 +555,7 @@ interface AuditLog {
 export class App implements OnInit, OnDestroy {
   private authSubscription?: Subscription;
   private streamSubscription?: Subscription;
+  private reservationFallbackSubscription?: Subscription;
   private reservationRequest?: Subscription;
   title = 'AndesStay - Gestión de Reservas';
   private apiUrl = `${environment.apiBaseUrl}/reservations`;
@@ -710,17 +711,41 @@ export class App implements OnInit, OnDestroy {
   }
 
   private startReservationStreaming(): void {
-    if (this.streamSubscription && !this.streamSubscription.closed) return;
-    this.streamSubscription = this.reservationStream.watch().subscribe(version => {
-      console.info('[Streaming] Versión de reservas recibida:', version);
-      this.loadReservations(true);
-    });
+    // 1. Canal principal: long polling respaldado por eventos Kafka en el BFF.
+    if (!this.streamSubscription || this.streamSubscription.closed) {
+      this.streamSubscription = this.reservationStream.watch().subscribe({
+        next: (version) => {
+          console.info('[Streaming] Nueva versión de reservas recibida:', version);
+          this.loadReservations(true);
+        },
+        error: (error) => {
+          // El servicio reintenta automáticamente. Este log ayuda al diagnóstico.
+          console.error('[Streaming] El canal de reservas terminó con un error:', error);
+        }
+      });
+    }
+
+    // 2. Respaldo: reconcilia la lista cada 30 segundos por HTTP,
+    // incluso si Kafka o el canal de long polling dejan de notificar.
+    if (!this.reservationFallbackSubscription || this.reservationFallbackSubscription.closed) {
+      this.reservationFallbackSubscription = interval(30000).subscribe(() => {
+        if (!this.authService.isLoggedIn() || this.isOnlyAuditor()) return;
+
+        console.info('[Sincronización] Ejecutando actualización de respaldo de reservas.');
+        this.loadReservations(true);
+      });
+    }
   }
 
   private stopReservationStreaming(): void {
     this.streamSubscription?.unsubscribe();
     this.streamSubscription = undefined;
+
+    this.reservationFallbackSubscription?.unsubscribe();
+    this.reservationFallbackSubscription = undefined;
+
     this.reservationRequest?.unsubscribe();
+    this.reservationRequest = undefined;
   }
 
   ngOnDestroy(): void {
