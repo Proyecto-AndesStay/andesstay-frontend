@@ -103,9 +103,6 @@ interface AuditLog {
             <span class="help-icon">?</span>
             <div><strong>¿Necesitas ayuda?</strong><small>Consulta en recepción.</small></div>
           </div>
-          <button class="logout-button" (click)="logout()">
-            <span>↪</span> Cerrar sesión
-          </button>
         </div>
       </aside>
 
@@ -131,6 +128,9 @@ interface AuditLog {
               <span class="topbar-avatar">{{ (authService.getActiveAccount()?.name || 'U').charAt(0).toUpperCase() }}</span>
               <span>{{ authService.getActiveAccount()?.name || 'Usuario' }}</span>
             </div>
+            <button *ngIf="authService.isLoggedIn()" type="button" class="topbar-logout" (click)="logout()" aria-label="Cerrar sesión">
+              <span aria-hidden="true">↪</span> Cerrar sesión
+            </button>
           </div>
         </header>
 
@@ -236,8 +236,8 @@ interface AuditLog {
                 <div class="hero-assurance"><span>✓</span> Reserva registrada en la plataforma <span class="assurance-separator">·</span> Pago presencial en recepción</div>
               </div>
               <div class="hero-photo">
-                <img src="https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=1100&q=85" alt="Cabaña acogedora rodeada de naturaleza">
-                <div class="photo-caption"><span>ESTADÍAS CON ENCANTO</span><strong>Conecta con la naturaleza</strong></div>
+                <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1100&q=85" alt="Habitación de hotel con cama matrimonial y decoración cálida">
+                <div class="photo-caption"><span>HABITACIONES Y SUITES</span><strong>Espacios preparados para tu descanso</strong></div>
               </div>
             </section>
 
@@ -269,7 +269,7 @@ interface AuditLog {
           <section *ngIf="authService.isLoggedIn() && currentTab === 'catalog' && !isAdminRoute() && !isOnlyAuditor()" class="page-section">
             <div class="catalog-hero">
               <div><span class="eyebrow">RED ANDESSTAY</span><h1>Encuentra un lugar<br>para desconectar.</h1><p>Explora alojamientos en distintos destinos de Chile y encuentra el espacio ideal para tu viaje.</p></div>
-              <div class="catalog-hero-image"><img src="https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&fit=crop&w=1000&q=85" alt="Alojamiento rodeado de árboles"></div>
+              <div class="catalog-hero-image"><img src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1000&q=85" alt="Interior de una habitación de hotel acogedora"></div>
             </div>
 
             <div class="search-panel">
@@ -462,8 +462,8 @@ interface AuditLog {
                 <div class="hero-assurance"><span>✓</span> Acceso mediante Microsoft Entra ID <span class="assurance-separator">·</span> Pago presencial en recepción</div>
               </div>
               <div class="hero-photo">
-                <img src="https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=1100&q=85" alt="Cabaña acogedora rodeada de naturaleza">
-                <div class="photo-caption"><span>RED DE ALOJAMIENTOS</span><strong>Viaja, explora y desconecta</strong></div>
+                <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1100&q=85" alt="Habitación de hotel con cama matrimonial y decoración cálida">
+                <div class="photo-caption"><span>HABITACIONES ANDESSTAY</span><strong>Tu descanso comienza aquí</strong></div>
               </div>
             </section>
             <section class="trust-strip">
@@ -518,8 +518,6 @@ interface AuditLog {
     .sidebar-help div { display: flex; flex-direction: column; gap: 3px; }
     .sidebar-help strong { color: #425166; font-size: 11px; }
     .sidebar-help small { color: #8b98a5; font-size: 10px; }
-    .logout-button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px; border: 1px solid #f0dede; border-radius: 10px; background: #fff; color: #a34d4d; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .logout-button:hover { background: #fff6f5; }
     .app-main { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 100vh; }
     .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 72px; padding: 13px 38px; border-bottom: 1px solid #e9edf1; background: rgba(255,255,255,.94); }
     .topbar-context { display: flex; align-items: center; gap: 9px; color: #7a8794; font-size: 12px; font-weight: 600; }
@@ -530,6 +528,8 @@ interface AuditLog {
     .secure-icon { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; margin-right: 5px; border-radius: 50%; background: #e4f4ee; color: #16835f; font-size: 10px; }
     .topbar-user { display: flex; align-items: center; gap: 9px; color: #566477; font-size: 11px; font-weight: 700; }
     .topbar-avatar { width: 31px; height: 31px; font-size: 12px; }
+    .topbar-logout { display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: 0 0 auto; min-height: 36px; padding: 8px 12px; border: 1px solid #f0dede; border-radius: 9px; background: #fff; color: #a34d4d; font: inherit; font-size: 11px; font-weight: 750; white-space: nowrap; cursor: pointer; transition: background .18s ease, border-color .18s ease; }
+    .topbar-logout:hover { background: #fff6f5; border-color: #e9caca; }
     .loading-note { color: #748392; font-size: 12px; }
     .page-container { width: 100%; max-width: 1420px; margin: 0 auto; padding: 34px 38px 54px; }
     .page-section { animation: fadeIn .25s ease; }
@@ -766,7 +766,7 @@ interface AuditLog {
     }
     @media (max-width: 600px) {
       .topbar { align-items: flex-start; flex-direction: column; gap: 8px; }
-      .topbar-actions { width: 100%; justify-content: space-between; }
+      .topbar-actions { width: 100%; justify-content: space-between; flex-wrap: wrap; row-gap: 8px; }
       .secure-note { font-size: 9px; }
       .page-container { padding: 18px 12px 30px; }
       .page-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
@@ -844,7 +844,7 @@ export class App implements OnInit, OnDestroy {
       capacity: '2 a 4 personas',
       description: 'Cabaña rodeada de bosque nativo, equipada con cocina completa, calefacción a leña y terraza panorámica.',
       features: ['Wi-Fi Satelital', 'Estacionamiento', 'Calefacción', 'Cocina'],
-      image: 'https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&fit=crop&w=1000&q=85'
+      image: 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1000&q=85'
     },
     {
       id: 2,
@@ -856,7 +856,7 @@ export class App implements OnInit, OnDestroy {
       capacity: '2 personas (Exclusiva)',
       description: 'Suite de lujo con chimenea central, jacuzzi privado en terraza y vista directa hacia la cordillera.',
       features: ['Jacuzzi Privado', 'Chimenea', 'Desayuno Incluido', 'Balcón Panorámico'],
-      image: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1000&q=85'
+      image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=85'
     },
     {
       id: 3,
@@ -868,7 +868,7 @@ export class App implements OnInit, OnDestroy {
       capacity: 'Hasta 5 personas',
       description: 'Amplia habitación familiar con 3 camas grandes, cercana a senderos de trekking y termas naturales.',
       features: ['3 Camas Grandes', 'Zona de Juegos', 'Área de Quincho', 'Pet Friendly'],
-      image: 'https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=1000&q=85'
+      image: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1000&q=85'
     },
     {
       id: 4,
@@ -880,7 +880,7 @@ export class App implements OnInit, OnDestroy {
       capacity: '2 a 3 personas',
       description: 'Unidad especializada para expediciones y turismo aventura, con centro de informaciones y guías locales.',
       features: ['Guía de Trekking', 'Equipamiento Técnico', 'Vista al Glaciar', 'Pensión Completa'],
-      image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=85'
+      image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=85'
     },
     {
       id: 5,
@@ -892,7 +892,7 @@ export class App implements OnInit, OnDestroy {
       capacity: '2 a 4 personas',
       description: 'Cabaña con techo panorámico ideal para observación astronómica bajo los cielos más limpios de Chile.',
       features: ['Telescopio Incluido', 'Terraza Privada', 'Piscina Compartida', 'Wi-Fi'],
-      image: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1000&q=85'
+      image: 'https://images.unsplash.com/photo-1595576508898-0ad5c879a061?auto=format&fit=crop&w=1000&q=85'
     },
     {
       id: 6,
@@ -904,7 +904,7 @@ export class App implements OnInit, OnDestroy {
       capacity: '2 personas',
       description: 'Suite boutique frente al lago con vista despejada al Volcán Osorno y tinaja temperada exterior.',
       features: ['Vista al Volcán', 'Tinaja Caliente', 'Desayuno Sureño', 'Calefacción Central'],
-      image: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1000&q=85'
+      image: 'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=1000&q=85'
     },
     {
       id: 7,
@@ -916,7 +916,7 @@ export class App implements OnInit, OnDestroy {
       capacity: 'Hasta 6 personas',
       description: 'Alojamiento tradicional en madera nativa con muelle propio, ideal para familias que recorren la isla.',
       features: ['Muelle Privado', 'Estufa a Pellet', 'Desayuno Incluido', 'Tour Fiordos'],
-      image: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1000&q=85'
+      image: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1000&q=85'
     },
     {
       id: 8,
@@ -928,7 +928,7 @@ export class App implements OnInit, OnDestroy {
       capacity: '2 a 3 personas',
       description: 'Lodge sustentable en adobe diseñado para expediciones al salar, géiseres y lagunas altiplánicas.',
       features: ['Energía Solar', 'Traslado Aeropuerto', 'Excursiones Guiadas', 'Pensión Completa'],
-      image: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1000&q=85'
+      image: 'https://images.unsplash.com/photo-1591088398332-8a7791972843?auto=format&fit=crop&w=1000&q=85'
     }
   ];
 
